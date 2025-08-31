@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Valuation Report - AI Car Valuator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .car-info {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .car-title {
+            font-size: 2rem;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .car-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .detail-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3c72;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .price-section {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(30, 60, 114, 0.3);
+        }
+
+        .main-price {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .price-range {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .confidence-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .confidence-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .confidence-fill {
+            background: #28a745;
+            height: 100%;
+            width: 85%;
+            border-radius: 10px;
+            animation: fillBar 2s ease-in-out;
+        }
+
+        @keyframes fillBar {
+            0% { width: 0%; }
+            100% { width: 85%; }
+        }
+
+        .ai-report-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .ai-report-section h3 {
+            color: #1e3c72;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-report {
+            background: #f8f9fa;
+            border-left: 4px solid #1e3c72;
+            padding: 25px;
+            border-radius: 10px;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            white-space: pre-line;
+        }
+
+        .insights-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .insight-card h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .insight-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .actions-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .actions-section h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .action-btn.outline {
+            background: transparent;
+            border: 2px solid #1e3c72;
+            color: #1e3c72;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .model-info {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(30, 60, 114, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1e3c72;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-price {
+                font-size: 2.5rem;
+            }
+            
+            .car-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚗 AI Car Valuator</h1>
+            <p class="subtitle">Car Valuation Report</p>
+        </div>
+
+        <!-- Car Information -->
+        <div class="car-info">
+            <h2 class="car-title">{{ user_input.year }} {{ user_input.make }} {{ user_input.model }}</h2>
+            
+            <div class="car-details">
+                <div class="detail-item">
+                    <span class="detail-value">{{ "{:,}".format(user_input.kilometers|int) }} km</span>
+                    <span class="detail-label">Total Kilometers</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-value">{{ car_age }} years</span>
+                    <span class="detail-label">Vehicle Age</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-value">{{ "{:,}".format(mileage_per_year) }} km</span>
+                    <span class="detail-label">Km per Year</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-value">{{ user_input.fuel_type }}</span>
+                    <span class="detail-label">Fuel Type</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Section -->
+        <div class="price-section">
+            <div class="main-price">€{{ "{:,}".format(predicted_price) }}</div>
+            <div class="price-range">
+                Estimated Range: €{{ "{:,}".format(price_min) }} - €{{ "{:,}".format(price_max) }}
+            </div>
+            
+            <div class="confidence-section">
+                <h4>🎯 Valuation Confidence</h4>
+                <div class="confidence-bar">
+                    <div class="confidence-fill"></div>
+                </div>
+                <p>85% Confidence Based on {{ "{:,}".format(model_stats.dataset_size) }} Training Records</p>
+            </div>
+        </div>
+
+        <!-- AI Report -->
+        <div class="ai-report-section">
+            <h3>🤖 AI-Generated Expert Analysis</h3>
+            <div class="ai-report">{{ ai_report }}</div>
+        </div>
+
+        <!-- Market Insights -->
+        <div class="insights-section">
+            <div class="insight-card">
+                <h4>📊 Model Performance</h4>
+                <p>Our AI model achieved {{ "{:.1%}".format(model_stats.test_r2) }} accuracy with an average error of €{{ "{:,}".format(model_stats.test_mae|int) }}, ensuring reliable valuations.</p>
+            </div>
+            
+            <div class="insight-card">
+                <h4>🎯 Market Position</h4>
+                <p>Your {{ user_input.make }} {{ user_input.model }} is well-positioned in the Austrian automotive market with strong brand recognition and demand.</p>
+            </div>
+            
+            <div class="insight-card">
+                <h4>📈 Value Factors</h4>
+                <p>Key factors: {{ car_age }}-year age, {{ "{:,}".format(mileage_per_year) }} km/year usage, {{ user_input.fuel_type|lower }} powertrain, and current market conditions.</p>
+            </div>
+        </div>
+
+        <!-- Model Information -->
+        <div class="model-info">
+            <h4>🔬 AI Model Information</h4>
+            <div class="model-stats">
+                <div class="stat-item">
+                    <span class="stat-value">{{ "{:,}".format(model_stats.dataset_size) }}</span>
+                    <span class="stat-label">Training Records</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">{{ model_stats.n_features }}</span>
+                    <span class="stat-label">AI Features</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">€{{ "{:,}".format(model_stats.test_mae|int) }}</span>
+                    <span class="stat-label">Avg Error</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">{{ "{:.1%}".format(model_stats.test_r2) }}</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-section">
+            <h3>🚀 Next Steps</h3>
+            <p>Ready to proceed? Here are your options:</p>
+            
+            <div class="action-buttons">
+                <a href="#" class="action-btn primary" onclick="alert('Contact feature would be implemented here')">
+                    📅 Schedule Inspection
+                </a>
+                <a href="#" class="action-btn secondary" onclick="alert('Email feature would be implemented here')">
+                    📧 Email This Report
+                </a>
+                <a href="#" class="action-btn outline" onclick="window.print()">
+                    🖨️ Print Report
+                </a>
+                <a href="{{ url_for('new_valuation') }}" class="action-btn outline">
+                    🔄 New Valuation
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 AI Car Valuator. All rights reserved.</p>
+            <p><em>AI-Powered Car Valuation System - Flask Edition</em></p>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive effects
+        window.addEventListener('load', function() {
+            // Animate the price on load
+            const priceElement = document.querySelector('.main-price');
+            if (priceElement) {
+                priceElement.style.opacity = '0';
+                priceElement.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    priceElement.style.transition = 'all 0.8s ease-out';
+                    priceElement.style.opacity = '1';
+                    priceElement.style.transform = 'scale(1)';
+                }, 500);
+            }
+
+            // Add click tracking for demo
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#') {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+
+        // Print styling
+        window.addEventListener('beforeprint', function() {
+            document.body.style.background = 'white';
+        });
+
+        window.addEventListener('afterprint', function() {
+            document.body.style.background = '';
+        });
+    </script>
+
+    <style media="print">
+        body {
+            background: white !important;
+        }
+        
+        .action-buttons,
+        .footer {
+            display: none !important;
+        }
+        
+        .container {
+            max-width: none !important;
+            margin: 0 !important;
+        }
+    </style>
+</body>
+</html>

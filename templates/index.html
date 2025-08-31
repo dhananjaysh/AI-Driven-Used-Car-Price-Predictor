@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Car Valuator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .status-banner {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-banner.warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .status-banner.success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .train-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .train-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .train-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .train-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1e3c72;
+            font-size: 1.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(30, 60, 114, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(30, 60, 114, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3c72;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e3c72;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 25px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚗 AI Car Valuator</h1>
+            <p class="subtitle">AI-Powered Car Valuation System</p>
+        </div>
+
+        <!-- Model Status -->
+        {% if not is_trained %}
+        <div class="status-banner warning">
+            <h3>⚠️ Model Training Required</h3>
+            <p>Please train the machine learning model before making valuations. This creates a synthetic dataset of 5,000+ cars and trains an AI model for accurate predictions.</p>
+            
+            <div class="train-section">
+                <button class="train-btn" onclick="trainModel()">🚀 Train AI Model</button>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Training model... This may take 30-60 seconds.</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="status-banner success">
+            <h3>✅ Model Ready</h3>
+            <p>AI model successfully trained and ready for car valuations!</p>
+            
+            {% if model_stats %}
+            <div class="model-stats">
+                <div class="stat-item">
+                    <span class="stat-value">{{ "{:,}".format(model_stats.dataset_size) }}</span>
+                    <span class="stat-label">Training Records</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">€{{ "{:,}".format(model_stats.test_mae|int) }}</span>
+                    <span class="stat-label">Avg. Error</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">{{ "{:.1%}".format(model_stats.test_r2) }}</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">{{ model_stats.n_features }}</span>
+                    <span class="stat-label">AI Features</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="error-message">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Valuation Form -->
+        <div class="form-container">
+            <h2 class="form-title">🔍 Get Your Car's Value</h2>
+            
+            <form method="POST" action="{{ url_for('predict') }}" id="valuationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="make">Car Make</label>
+                        <select id="make" name="make" required onchange="updateModels()">
+                            <option value="">Select Make</option>
+                            {% for make in car_data.keys() %}
+                            <option value="{{ make }}" {% if form_data and form_data.make == make %}selected{% endif %}>{{ make }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">Car Model</label>
+                        <select id="model" name="model" required>
+                            <option value="">Select Model</option>
+                            {% if form_data and form_data.make and form_data.model %}
+                                {% for model in car_data[form_data.make] %}
+                                <option value="{{ model }}" {% if form_data.model == model %}selected{% endif %}>{{ model }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">Year</label>
+                        <select id="year" name="year" required>
+                            <option value="">Select Year</option>
+                            {% for year in years %}
+                            <option value="{{ year }}" {% if form_data and form_data.year == year|string %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fuel_type">Fuel Type</label>
+                        <select id="fuel_type" name="fuel_type" required>
+                            <option value="">Select Fuel Type</option>
+                            {% for fuel in fuel_types %}
+                            <option value="{{ fuel }}" {% if form_data and form_data.fuel_type == fuel %}selected{% endif %}>{{ fuel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="kilometers">Kilometers Driven</label>
+                    <input type="number" id="kilometers" name="kilometers" 
+                           placeholder="e.g., 85000" min="0" max="500000" 
+                           value="{% if form_data and form_data.kilometers %}{{ form_data.kilometers }}{% endif %}"
+                           required>
+                    <small style="color: #666; font-size: 0.9rem;">Enter the total kilometers on the odometer</small>
+                </div>
+
+                <button type="submit" class="submit-btn" {% if not is_trained %}disabled{% endif %}>
+                    {% if is_trained %}
+                        🎯 Get My Car's Value
+                    {% else %}
+                        Train Model First
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>AI-Powered Accuracy</h3>
+                <p>Our RandomForest machine learning model analyzes thousands of data points for precise valuations based on market trends.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>Get your car's estimated value in seconds with our advanced AI technology and comprehensive market analysis.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Expert Analysis</h3>
+                <p>Professional automotive market analysis with comprehensive reporting and detailed insights.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 AI Car Valuator. All rights reserved.</p>
+            <p><em>AI-Powered Car Valuation System - Flask Edition</em></p>
+        </div>
+    </div>
+
+    <script>
+        // Car data for JavaScript
+        const carData = {{ car_data|tojson }};
+
+        function updateModels() {
+            const makeSelect = document.getElementById('make');
+            const modelSelect = document.getElementById('model');
+            const selectedMake = makeSelect.value;
+
+            // Clear existing models
+            modelSelect.innerHTML = '<option value="">Select Model</option>';
+
+            // Add models for selected make
+            if (selectedMake && carData[selectedMake]) {
+                carData[selectedMake].forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+            }
+        }
+
+        function trainModel() {
+            const button = document.querySelector('.train-btn');
+            const loading = document.getElementById('loading');
+            
+            button.disabled = true;
+            loading.style.display = 'block';
+
+            fetch('/train_model', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Model trained successfully! The page will refresh.');
+                    location.reload();
+                } else {
+                    alert('Training failed: ' + data.message);
+                    button.disabled = false;
+                    loading.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Training failed: Network error');
+                button.disabled = false;
+                loading.style.display = 'none';
+            });
+        }
+
+        // Form validation
+        document.getElementById('valuationForm').addEventListener('submit', function(e) {
+            const kilometers = document.getElementById('kilometers').value;
+            
+            if (kilometers && (parseInt(kilometers) < 0 || parseInt(kilometers) > 500000)) {
+                e.preventDefault();
+                alert('Please enter a valid kilometer reading between 0 and 500,000.');
+                return false;
+            }
+        });
+
+        // Initialize models if make is already selected (for form retention)
+        window.addEventListener('load', function() {
+            const makeSelect = document.getElementById('make');
+            if (makeSelect.value) {
+                updateModels();
+            }
+        });
+    </script>
+</body>
+</html>
